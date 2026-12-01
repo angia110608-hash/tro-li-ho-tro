@@ -1,0 +1,6 @@
+{
+  "name": "LegalGuard SV — Trợ lý rà soát hợp đồng thuê trọ",
+  "description": "Công cụ công nghệ hỗ trợ sinh viên rà soát hợp đồng thuê trọ, nhận diện điều khoản cần chú ý và chuẩn bị câu hỏi trao đổi với chủ trọ.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
