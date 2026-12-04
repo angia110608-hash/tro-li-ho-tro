@@ -8,6 +8,7 @@ interface DemoContractsTabProps {
   onSelectSample: (sampleId: string) => void;
   onAnalyzeDemo: (redactedText: string, title: string) => void;
   isAnalyzing: boolean;
+  isDisabled?: boolean;
 }
 
 export function DemoContractsTab({
@@ -15,6 +16,7 @@ export function DemoContractsTab({
   onSelectSample,
   onAnalyzeDemo,
   isAnalyzing,
+  isDisabled = false,
 }: DemoContractsTabProps) {
   const activeSample =
     DEMO_SAMPLES.find((s) => s.id === selectedSampleId) ?? DEMO_SAMPLES[0];
@@ -88,7 +90,7 @@ export function DemoContractsTab({
         </p>
         <button
           type="button"
-          disabled={isAnalyzing}
+          disabled={isAnalyzing || isDisabled}
           onClick={() => onAnalyzeDemo(redactedText, activeSample.title)}
           className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-blue-900 px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap shrink-0"
         >

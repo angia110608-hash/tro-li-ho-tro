@@ -17,6 +17,8 @@ export interface AnalysisResult {
   warnings: ContractWarning[];
   safeClauses: ContractWarning[];
   insufficientBasis: ContractWarning[];
+  isOfflineFallback?: boolean;
+  modelUsed?: string;
 }
 
 export interface RedactionStroke {
@@ -39,6 +41,7 @@ export interface RedactionStats {
   cccd: number;
   phones: number;
   bankAccounts: number;
+  emails: number;
   total: number;
 }
 

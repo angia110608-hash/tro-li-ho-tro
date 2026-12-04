@@ -10,7 +10,9 @@ import {
   FileText,
   HelpCircle,
   MessageSquareQuote,
+  Printer,
   Scale,
+  ShieldAlert,
 } from 'lucide-react';
 import type {
   AnalysisResult,
@@ -363,7 +365,7 @@ export function ResultsScreen({
           </h2>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-3 flex flex-wrap gap-1.5">
           {(
             [
               { key: 'all', label: `Tất cả (${counts.all})` },
@@ -569,15 +571,29 @@ export function ResultsScreen({
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* Thông báo sao chép thành công */}
+      {/* Thông báo sao chép thành công — đặt phía trên bên phải để tránh bị huy hiệu Netlify che */}
       {copyToast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-950 px-4 py-3 text-xs font-semibold text-white shadow-lg dark:border-emerald-700"
+          className="no-print fixed top-20 right-4 z-50 flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-950 px-4 py-3 text-xs font-semibold text-white shadow-lg dark:border-emerald-700"
         >
           <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
           <span>{copyToast}</span>
+        </div>
+      )}
+
+      {result.isOfflineFallback && (
+        <div
+          role="note"
+          className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+          <span>
+            <strong>Đang hiển thị kết quả phân tích quy tắc cục bộ (dự phòng):</strong> Các trích dẫn
+            bên dưới được tách trực tiếp từ văn bản bạn đã nhập do không thể kết nối Gemini AI. Hãy
+            thử phân tích lại với AI khi mạng/API ổn định để có đánh giá ngữ nghĩa đầy đủ hơn.
+          </span>
         </div>
       )}
 
@@ -593,14 +609,25 @@ export function ResultsScreen({
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={onBackToInput}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors duration-150 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 sm:text-sm"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Rà soát hợp đồng khác</span>
-          </button>
+          <div className="no-print flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-blue-900 px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap shrink-0 sm:text-sm"
+            >
+              <Printer className="h-4 w-4" aria-hidden="true" />
+              <span>In / Lưu PDF</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onBackToInput}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors duration-150 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 sm:text-sm"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Rà soát hợp đồng khác</span>
+            </button>
+          </div>
         </div>
 
         <div className="mt-5 grid gap-6 md:grid-cols-12 md:items-center">
@@ -645,7 +672,7 @@ export function ResultsScreen({
       </div>
 
       {/* Bộ chuyển tab cho điện thoại / máy tính bảng */}
-      <div className="mb-4 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800 lg:hidden">
+      <div className="no-print mb-4 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800 lg:hidden">
         {(
           [
             { key: 'warnings', label: `Cảnh báo (${counts.all})` },
@@ -669,7 +696,7 @@ export function ResultsScreen({
       </div>
 
       {/* Bố cục 3 cột trên máy tính (trái: Tài liệu, giữa: Cảnh báo, phải: Chi tiết) */}
-      <div className="grid gap-5 lg:grid-cols-12">
+      <div className="no-print grid gap-5 lg:grid-cols-12">
         <div className={`lg:col-span-5 ${mobilePane === 'document' ? 'block' : 'hidden lg:block'}`}>
           {renderDocumentPane()}
         </div>
@@ -681,6 +708,50 @@ export function ResultsScreen({
         <div className={`lg:col-span-4 ${mobilePane === 'detail' ? 'block' : 'hidden lg:block'}`}>
           {renderDetailPane()}
         </div>
+      </div>
+
+      {/* Bản đầy đủ dành riêng cho chế độ In / Lưu PDF */}
+      <div className="print-only space-y-4">
+        <h2 className="font-display text-lg font-bold text-slate-900">
+          Chi tiết toàn bộ điều khoản đã rà soát ({allItems.length} mục)
+        </h2>
+        {allItems.map((item, idx) => {
+          const meta = getLevelMeta(item.level);
+          return (
+            <div
+              key={`print-${item.id}`}
+              className="break-inside-avoid rounded-xl border border-slate-300 bg-white p-4"
+            >
+              <div className="flex items-center justify-between text-xs font-bold text-slate-900">
+                <span>
+                  {idx + 1}. {meta.label}
+                </span>
+                <span>{item.sourcePage ? `Trang ${item.sourcePage}` : ''}</span>
+              </div>
+              <p className="mt-2 text-xs italic text-slate-800">“{item.quote}”</p>
+              <p className="mt-2 text-xs text-slate-900">
+                <strong>Căn cứ đối chiếu:</strong> {item.legalBasis}
+              </p>
+              <p className="mt-1 text-xs text-slate-800">
+                <strong>Nhận định tham khảo:</strong> {item.explanation}
+              </p>
+              {item.negotiationQuestions.length > 0 && (
+                <div className="mt-2 text-xs text-slate-800">
+                  <strong>Gợi ý đàm phán với chủ trọ:</strong>
+                  <ul className="mt-1 list-disc pl-5 space-y-1">
+                    {item.negotiationQuestions.map((q, qIdx) => (
+                      <li key={qIdx}>{q}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          );
+        })}
+        <p className="pt-2 text-[11px] text-slate-600">
+          Lưu ý: Báo cáo được tạo bởi LegalGuard SV ở mức tham khảo, không thay thế tư vấn pháp lý
+          chính thức.
+        </p>
       </div>
     </section>
   );

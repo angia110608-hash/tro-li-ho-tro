@@ -7,6 +7,7 @@ interface TextAnonymizerTabProps {
   onRawTextChange: (value: string) => void;
   onAnalyzeText: (redactedText: string) => void;
   isAnalyzing: boolean;
+  isDisabled?: boolean;
 }
 
 function renderHighlightedPreview(redactedText: string) {
@@ -31,9 +32,10 @@ export function TextAnonymizerTab({
   onRawTextChange,
   onAnalyzeText,
   isAnalyzing,
+  isDisabled = false,
 }: TextAnonymizerTabProps) {
   const { redactedText, stats } = useMemo(() => anonymizeContractText(rawText), [rawText]);
-  const canAnalyze = redactedText.trim().length >= 20 && !isAnalyzing;
+  const canAnalyze = redactedText.trim().length >= 20 && !isAnalyzing && !isDisabled;
 
   return (
     <div className="space-y-6">
@@ -49,7 +51,7 @@ export function TextAnonymizerTab({
           </span>
         </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
           <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
             <p className="text-xs text-slate-500 dark:text-slate-400">Họ tên</p>
             <p className="mt-0.5 font-mono text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
@@ -63,7 +65,7 @@ export function TextAnonymizerTab({
             </p>
           </div>
           <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900">
-            <p className="text-xs text-slate-500 dark:text-slate-400">Số điện thoại (10 số)</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Số điện thoại</p>
             <p className="mt-0.5 font-mono text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
               {stats.phones}
             </p>
@@ -72,6 +74,12 @@ export function TextAnonymizerTab({
             <p className="text-xs text-slate-500 dark:text-slate-400">Số tài khoản</p>
             <p className="mt-0.5 font-mono text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
               {stats.bankAccounts}
+            </p>
+          </div>
+          <div className="col-span-2 rounded-lg border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900 sm:col-span-1">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Email</p>
+            <p className="mt-0.5 font-mono text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+              {stats.emails}
             </p>
           </div>
         </div>
@@ -130,8 +138,8 @@ export function TextAnonymizerTab({
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-5 dark:border-slate-800">
         <p className="text-xs text-slate-600 dark:text-slate-400">
-          Cam kết: Hệ thống chỉ gửi bản văn bản đã thay thế <code className="font-mono">[THONG_TIN_AN]</code>,
-          tuyệt đối không gửi văn bản gốc chưa ẩn danh.
+          Cam kết: Hệ thống chỉ gửi bản đã thay thế <code className="font-mono">[THONG_TIN_AN]</code>.
+          Vui lòng rà lại khung xem trước để xóa thêm địa chỉ nhà hoặc tên không có danh xưng nếu cần.
         </p>
         <button
           type="button"

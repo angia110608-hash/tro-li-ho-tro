@@ -9,6 +9,7 @@ import {
   Loader2,
   Paintbrush,
   RotateCcw,
+  Smartphone,
   Trash2,
   VideoOff,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ interface ImageRedactorTabProps {
   onPagesChange: (pages: ContractPageImage[]) => void;
   onAnalyzeImages: () => void;
   isAnalyzing: boolean;
+  isDisabled?: boolean;
 }
 
 const BRUSH_SIZES = [
@@ -119,6 +121,7 @@ export function ImageRedactorTab({
   onPagesChange,
   onAnalyzeImages,
   isAnalyzing,
+  isDisabled = false,
 }: ImageRedactorTabProps) {
   const [selectedPageId, setSelectedPageId] = useState<string | null>(null);
   const [isBrushActive, setIsBrushActive] = useState(true);
@@ -129,6 +132,7 @@ export function ImageRedactorTab({
   const [isProcessingFiles, setIsProcessingFiles] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const nativeCameraInputRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -274,6 +278,7 @@ export function ImageRedactorTab({
     } finally {
       setIsProcessingFiles(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
+      if (nativeCameraInputRef.current) nativeCameraInputRef.current.value = '';
     }
   };
 
@@ -437,9 +442,27 @@ export function ImageRedactorTab({
           )}
 
           <input
+            ref={nativeCameraInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            capture="environment"
+            onChange={(e) => handleFilesSelected(e.target.files)}
+            className="hidden"
+          />
+          <button
+            type="button"
+            disabled={isProcessingFiles}
+            onClick={() => nativeCameraInputRef.current?.click()}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition-colors duration-150 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
+          >
+            <Smartphone className="h-4 w-4" aria-hidden="true" />
+            <span>Chụp ảnh (Camera gốc)</span>
+          </button>
+
+          <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp"
             multiple
             onChange={(e) => handleFilesSelected(e.target.files)}
             className="hidden"
@@ -706,7 +729,7 @@ export function ImageRedactorTab({
           </p>
           <button
             type="button"
-            disabled={isAnalyzing}
+            disabled={isAnalyzing || isDisabled}
             onClick={onAnalyzeImages}
             className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-blue-900 px-6 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-blue-600 dark:hover:bg-blue-500 whitespace-nowrap shrink-0"
           >
