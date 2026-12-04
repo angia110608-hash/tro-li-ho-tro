@@ -373,7 +373,15 @@ export async function analyzeContractRequest(
   }
 
   try {
-    const ai = new GoogleGenAI({ apiKey });
+    // Nếu người dùng dùng API key trực tiếp từ Google (AIza... hoặc AQ....),
+    // chỉ định rõ baseUrl chính thức để không bị GOOGLE_GEMINI_BASE_URL của Netlify AI Gateway chặn (403).
+    const isDirectGoogleKey = apiKey.startsWith('AIza') || apiKey.startsWith('AQ.');
+    const ai = isDirectGoogleKey
+      ? new GoogleGenAI({
+          apiKey,
+          httpOptions: { baseUrl: 'https://generativelanguage.googleapis.com' },
+        })
+      : new GoogleGenAI({});
     const { text: rawOutput, modelUsed } = await generateWithFallback(ai, parts);
 
     if (!rawOutput || !rawOutput.trim()) {
